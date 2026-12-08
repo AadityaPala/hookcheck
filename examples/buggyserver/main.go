@@ -8,20 +8,21 @@ import (
 	"sync"
 )
 
+// Event holds only the fields we need from the webhook JSON.
 type Event struct {
-	Event	string `json:"event"`
+	Event   string `json:"event"`
 	Payload struct {
 		Payment struct {
 			Entity struct {
-				ID	string `json:"id"`
-				Amount int	`json:"amount"`
+				ID     string `json:"id"`
+				Amount int    `json:"amount"` // in paise
 			} `json:"entity"`
 		} `json:"payment"`
 	} `json:"payload"`
 }
 
 var (
-	mu	sync.Mutex
+	mu      sync.Mutex
 	balance int
 )
 
@@ -38,7 +39,7 @@ func webhook(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		balance += e.Payload.Payment.Entity.Amount
 		mu.Unlock()
-		log.Printf("credited %d cents", e.Payload.Payment.Entity.Amount)
+		log.Printf("credited %d paise", e.Payload.Payment.Entity.Amount)
 	}
 	w.WriteHeader(http.StatusOK)
 }
